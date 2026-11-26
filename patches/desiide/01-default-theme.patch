@@ -1,5 +1,5 @@
 Desiide: default color theme
-Purpose: make Desiide Dark / Desiide Light (contributed by desiide-ai) the default color themes, so the app
+Purpose: make Desiide Midnight / Desiide Daylight (contributed by desiide-ai) the default color themes, so the app
   has its own visual identity out of the box. Only the setting *defaults* change: upstream's
   ThemeSettingDefaults (the fallback when a theme is missing) is untouched, so a build without
   desiide-ai falls back to the stock themes instead of an unstyled one.
@@ -17,8 +17,8 @@ index 98c5d5b6..bf094a17 100644
  
 +// Desiide: default to the Desiide themes (contributed by desiide-ai). ThemeSettingDefaults stays upstream's,
 +// so a build without desiide-ai falls back to the stock themes.
-+const DESIIDE_COLOR_THEME_DARK = 'Desiide Dark';
-+const DESIIDE_COLOR_THEME_LIGHT = 'Desiide Light';
++const DESIIDE_COLOR_THEME_DARK = 'Desiide Midnight';
++const DESIIDE_COLOR_THEME_LIGHT = 'Desiide Daylight';
 +
  const colorThemeSettingSchema: IConfigurationPropertySchema = {
  	type: 'string',

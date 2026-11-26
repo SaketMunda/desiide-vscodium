@@ -9,11 +9,12 @@ working directory set to the upstream `vscode/` checkout.
 | `apply.sh` | Hook body: merges `product.json`, copies `resources/` and `src/`, adds the built-in extensions (`desiide-ai` from its `.vsix`, `desiide-app`), stops the Linux `.deb` from registering Microsoft's apt repo, applies `*.patch` in order |
 | `product.json` | Branding overlay merged over VSCodium's product.json: name, `applicationName` `desiide`, data folders `.desiide`/`.desiide-server`, `urlProtocol` `desiide`, bundle IDs, fresh Windows GUIDs, issue/docs links |
 | `resources/` | App icons (macOS `.icns`, Linux, server/web). Generated; don't edit by hand |
-| `src/` | File overlay on upstream `src/`: the editor watermark (letterpress) SVGs and the workbench product icon (`code-icon.svg`). Generated |
-| `icons/desiide-icon.svg` | Icon source (the "D" mark, ADR-016). `icons/generate.sh` regenerates `resources/` (macOS) |
-| `01-default-theme.patch` | Default color theme: Desiide Dark / Desiide Light |
+| `src/` | File overlay on upstream `src/`: the editor watermark (letterpress) SVGs and the workbench product icon (`code-icon.svg`), generated; the Welcome page wordmark (`desiide-wordmark.svg`, from `brand/wordmark-paper.svg`) |
+| `icons/desiide-icon.svg` | Icon source: the glossy app icon (`brand/app-icon-glossy.svg`, ADR-016/023). `icons/generate.sh` regenerates `resources/`, the watermark and the desiide-ai activity-bar and extension icons (macOS) |
+| `01-default-theme.patch` | Default color theme: Desiide Midnight / Desiide Daylight (ADR-023) |
 | `base-version` | The VSCodium release this fork is based on (becomes the app version). Bump it with every upstream sync |
 | `02-default-layout.patch` | The built-in `desiide-ai` container opens in the secondary side bar, which is visible by default (empty windows too) |
+| `03-welcome-wordmark.patch` | Welcome page: the DESIIDE wordmark (mask over `src/…/welcomeGettingStarted/browser/media/desiide-wordmark.svg`) and the tagline "Vibe code, with receipts." |
 | `extensions/desiide-app/` | App-only built-in extension: the Cmd/Ctrl+L keybinding. No code |
 
 Branding that VSCodium already parameterizes (`APP_NAME`, `BINARY_NAME`, `ORG_NAME`, ...) is set by

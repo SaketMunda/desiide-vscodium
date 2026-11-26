@@ -1,0 +1,49 @@
+Desiide: welcome page wordmark and tagline
+Purpose: the Welcome page shows the DESIIDE wordmark (drawn with a CSS mask from desiide-wordmark.svg,
+  a src/ overlay, in the theme's foreground color) and the Desiide tagline instead of the product name
+  in text and "Editing evolved" (UI-7, ADR-023). The product name stays in the heading's text for
+  screen readers.
+Why not the extension API: the Welcome page header is built by the workbench; extensions can't change it.
+Upstream files: src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts,
+  src/vs/workbench/contrib/welcomeGettingStarted/browser/media/gettingStarted.css
+
+--- a/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
++++ b/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
+@@ -930,8 +930,9 @@
+ 		}));
+ 
+ 		const header = $('.header', {},
+-			$('h1.product-name.caption', {}, this.productService.nameLong),
+-			$('p.subtitle.description', {}, localize({ key: 'gettingStarted.editingEvolved', comment: ['Shown as subtitle on the Welcome page.'] }, "Editing evolved"))
++			// Desiide: the wordmark (CSS mask; the text stays for screen readers) and the Desiide tagline.
++			$('h1.product-name.caption.desiide-wordmark', {}, this.productService.nameLong),
++			$('p.subtitle.description', {}, localize({ key: 'gettingStarted.desiideTagline', comment: ['Shown as subtitle on the Welcome page.'] }, "Vibe code, with receipts."))
+ 		);
+ 
+ 		const leftColumn = $('.categories-column.categories-column-left', {},);
+--- a/src/vs/workbench/contrib/welcomeGettingStarted/browser/media/gettingStarted.css
++++ b/src/vs/workbench/contrib/welcomeGettingStarted/browser/media/gettingStarted.css
+@@ -60,6 +60,23 @@
+ 	display: block;
+ }
+ 
++/* Desiide: the DESIIDE wordmark (desiide-wordmark.svg, one path) in the theme's foreground color. */
++.monaco-workbench .part.editor > .content .gettingStartedContainer h1.product-name.desiide-wordmark {
++	height: 52px;
++	aspect-ratio: 4139 / 873;
++	margin: 0;
++	overflow: hidden;
++	color: transparent;
++	white-space: nowrap;
++	background-color: var(--vscode-foreground);
++	-webkit-mask: url('./desiide-wordmark.svg') no-repeat left center / contain;
++	mask: url('./desiide-wordmark.svg') no-repeat left center / contain;
++}
++.monaco-workbench .part.editor > .content .gettingStartedContainer.width-constrained h1.product-name.desiide-wordmark,
++.monaco-workbench .part.editor > .content .gettingStartedContainer.height-constrained h1.product-name.desiide-wordmark {
++	height: 36px;
++}
++
+ .monaco-workbench.hc-black .part.editor > .content .gettingStartedContainer .subtitle,
+ .monaco-workbench.hc-light .part.editor > .content .gettingStartedContainer .subtitle {
+ 	font-weight: 200;
