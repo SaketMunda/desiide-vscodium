@@ -1,0 +1,109 @@
+Desiide: microphone for desiide-ai webviews (voice dictation, ADR-024, VOX-1)
+Purpose: let the built-in desiide-ai extension's webviews capture audio (getUserMedia, audio only) so
+  people can talk to Desiide. Spike finding (VOX-1, 2026-11-30): stock VS Code blocks the mic in
+  webviews at three layers, all handled here:
+  1. the outer webview iframe's Permissions Policy (`allow`) has no `microphone`;
+  2. the inner content frame (pre/index.html) builds its own `allow` list, also without it;
+  3. electron-main's permission handlers allow `media` for the workbench but not for webviews.
+  The workbench adds `microphone` to both frames ONLY for extension `desiide.desiide-ai`; the main
+  process then grants `media` to webviews for audio only. Other extensions' webviews never get the
+  Permissions Policy, so Chromium refuses their getUserMedia before the handler is asked.
+  pre/index.html's CSP script hash is updated for the changed inline script.
+Why not the extension API: webview iframe attributes and Electron permission handlers are workbench /
+  main-process code; an extension can't change them.
+Upstream files: src/vs/code/electron-main/app.ts,
+  src/vs/workbench/contrib/webview/browser/webviewElement.ts,
+  src/vs/workbench/contrib/webview/browser/webviewMessages.d.ts,
+  src/vs/workbench/contrib/webview/browser/pre/index.html
+
+--- a/src/vs/code/electron-main/app.ts
++++ b/src/vs/code/electron-main/app.ts
+@@ -271,6 +271,12 @@
+ 
+ 		session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
+ 			if (isUrlFromWebview(details.requestingUrl)) {
++				// Desiide: microphone (audio only) for webviews. Only frames whose Permissions Policy
++				// allows `microphone` can ask, and the workbench grants that to desiide-ai's webviews only.
++				if (permission === 'media' && 'mediaTypes' in details) {
++					const types = details.mediaTypes ?? [];
++					return callback(types.length > 0 && types.every(t => t === 'audio'));
++				}
+ 				return callback(allowedPermissionsInWebview.has(permission));
+ 			}
+ 			if (isRequestFromWindow(webContents, details.requestingUrl, details.isMainFrame)) {
+@@ -281,6 +287,10 @@
+ 
+ 		session.defaultSession.setPermissionCheckHandler((webContents, permission, _origin, details) => {
+ 			if (isUrlFromWebview(details.requestingUrl)) {
++				// Desiide: see the request handler above (audio only; Permissions Policy gates which frames).
++				if (permission === 'media') {
++					return details.mediaType === 'audio';
++				}
+ 				return allowedPermissionsInWebview.has(permission);
+ 			}
+ 			if (isRequestFromWindow(webContents, details.requestingUrl, details.isMainFrame)) {
+--- a/src/vs/workbench/contrib/webview/browser/webviewElement.ts
++++ b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
+@@ -410,6 +410,11 @@
+ 		} else {
+ 			return this.doPostMessage(channel, data, _createElement);
+ 		}
++	}
++
++	/** Desiide (ADR-024): the microphone is for the built-in desiide-ai extension's webviews only. */
++	private _allowsMicrophone(): boolean {
++		return !!this.extension && ExtensionIdentifier.equals(this.extension.id, 'desiide.desiide-ai');
+ 	}
+ 
+ 	private _createElement(options: WebviewOptions, _contentOptions: WebviewContentOptions) {
+@@ -424,6 +429,10 @@
+ 		if (!isFirefox) {
+ 			allowRules.push('clipboard-read', 'clipboard-write');
+ 		}
++		// Desiide: voice dictation (ADR-024). Only the built-in desiide-ai extension's webviews may use the mic.
++		if (this._allowsMicrophone()) {
++			allowRules.push('microphone');
++		}
+ 		element.setAttribute('allow', allowRules.join('; '));
+ 
+ 		element.style.border = 'none';
+@@ -684,6 +693,7 @@
+ 				allowMultipleAPIAcquire: !!this._content.options.allowMultipleAPIAcquire,
+ 				allowScripts: allowScripts,
+ 				allowForms: this._content.options.allowForms ?? allowScripts, // For back compat, we allow forms by default when scripts are enabled
++				allowMicrophone: allowScripts && this._allowsMicrophone(), // Desiide (ADR-024)
+ 			},
+ 			state: this._content.state,
+ 			cspSource: webviewGenericCspSource,
+--- a/src/vs/workbench/contrib/webview/browser/webviewMessages.d.ts
++++ b/src/vs/workbench/contrib/webview/browser/webviewMessages.d.ts
+@@ -52,6 +52,8 @@
+ 		allowMultipleAPIAcquire: boolean;
+ 		allowScripts: boolean;
+ 		allowForms: boolean;
++		/** Desiide (ADR-024): the inner frame may use the microphone (desiide-ai webviews only). */
++		allowMicrophone: boolean;
+ 	};
+ 	state: any;
+ 	cspSource: string;
+--- a/src/vs/workbench/contrib/webview/browser/pre/index.html
++++ b/src/vs/workbench/contrib/webview/browser/pre/index.html
+@@ -5,7 +5,7 @@
+ 	<meta charset="UTF-8">
+ 
+ 	<meta http-equiv="Content-Security-Policy"
+-		content="default-src 'none'; script-src 'sha256-FFQoOVVa2tOE3uqUvirwaMNT20TZmrHcL2aaOjJ8BUo=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
++		content="default-src 'none'; script-src 'sha256-7a1/93PRP0ddvt3DwVZEBAquo3nywFrVChtEWGd8gIc=' 'self'; frame-src 'self'; style-src 'unsafe-inline';">
+ 
+ 	<!-- Disable pinch zooming -->
+ 	<meta name="viewport"
+@@ -1035,6 +1035,9 @@
+ 				if (!isFirefox && options.allowScripts) {
+ 					allowRules.push('clipboard-read;', 'clipboard-write;');
+ 				}
++				if (options.allowMicrophone) { // Desiide (ADR-024): set by the workbench for desiide-ai only
++					allowRules.push('microphone;');
++				}
+ 				newFrame.setAttribute('allow', allowRules.join(' '));
+ 				// We should just be able to use srcdoc, but I wasn't
+ 				// seeing the service worker applying properly.

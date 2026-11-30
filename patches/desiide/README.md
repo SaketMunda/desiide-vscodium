@@ -15,6 +15,7 @@ working directory set to the upstream `vscode/` checkout.
 | `base-version` | The VSCodium release this fork is based on (becomes the app version). Bump it with every upstream sync |
 | `02-default-layout.patch` | The built-in `desiide-ai` container opens in the secondary side bar, which is visible by default (empty windows too) |
 | `03-welcome-wordmark.patch` | Welcome page: the DESIIDE wordmark (mask over `src/…/welcomeGettingStarted/browser/media/desiide-wordmark.svg`) and the tagline "Vibe code, with receipts." |
+| `04-webview-microphone.patch` | Voice (ADR-024, VOX-1): `desiide-ai` webviews may use the microphone (audio only); no other extension's webview gets it |
 | `extensions/desiide-app/` | App-only built-in extension: the Cmd/Ctrl+L keybinding. No code |
 
 Branding that VSCodium already parameterizes (`APP_NAME`, `BINARY_NAME`, `ORG_NAME`, ...) is set by
